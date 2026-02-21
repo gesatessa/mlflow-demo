@@ -1,0 +1,22 @@
+name: titanic-pipeline
+
+conda_env: conda.yaml
+
+entry_points:
+
+  get_data:
+    command: >
+      python src/get_data.py --output_dir data
+
+  split:
+    parameters:
+      test_size: {type: float, default: 0.2}
+      seed: {type: int, default: 42}
+    command: >
+      python src/split.py
+      --test_size {test_size}
+      --seed {seed}
+
+  train:
+    command: >
+      python src/train.py
