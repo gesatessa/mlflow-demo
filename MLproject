@@ -1,7 +1,42 @@
-name: titanic-pipeline
+name: titanic_pipeline
 
 conda_env: conda.yaml
 
 entry_points:
+
+  get_data:
+    parameters:
+      output_dir: {type: str, default: "data"}
+    command: "python src/get_data.py --output_dir {output_dir}"
+
+  test_data:
+    parameters:
+      input: {type: str, default: "data/titanic-all.csv"}
+    command: "python src/test_data.py --input {input}"
+
+  preprocess:
+    parameters:
+      input: {type: str, default: "data/titanic-all.csv"}
+      output: {type: str, default: "data/titanic-preprocessed.csv"}
+    command: "python src/preprocess.py --input {input} --output {output}"
+
+  split:
+    parameters:
+      input: {type: str, default: "data/titanic-preprocessed.csv"}
+      test_size: {type: float, default: 0.2}
+      seed: {type: int, default: 42}
+    command: "python src/split.py --input {input} --test_size {test_size} --seed {seed}"
+
+  train:
+    parameters:
+      seed: {type: int, default: 42}
+      model: {type: str, default: "logreg"}
+    command: "python src/train.py --seed {seed} --model {model}"
+
   main:
-    command: "python src/pipeline.py"
+    command: >
+      mlflow run . -e get_data &&
+      mlflow run . -e test_data &&
+      mlflow run . -e preprocess &&
+      mlflow run . -e split &&
+      mlflow run . -e train

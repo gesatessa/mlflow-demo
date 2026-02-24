@@ -1,32 +1,36 @@
-import mlflow
+import argparse
 import pandas as pd
 from sklearn.model_selection import train_test_split
-import argparse
+import mlflow
 import os
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--input", default="data/titanic-all.csv")
+parser.add_argument("--input", default="data/titanic-preprocessed.csv")
 parser.add_argument("--test_size", type=float, default=0.2)
 parser.add_argument("--seed", type=int, default=42)
 args = parser.parse_args()
 
-df = pd.read_csv(args.input)
-df.columns = df.columns.str.lower()
+with mlflow.start_run():
 
-cols = ['survived', 'pclass', 'sex', 'age']
-df = df[cols]
+    mlflow.log_param("test_size", args.test_size)
+    mlflow.log_param("seed", args.seed)
 
-train, test = train_test_split(
-    df,
-    test_size=args.test_size,
-    stratify=df["survived"],
-    random_state=args.seed,
-)
+    df = pd.read_csv(args.input)
 
-os.makedirs("data", exist_ok=True)
+    train, test = train_test_split(
+        df,
+        test_size=args.test_size,
+        stratify=df["survived"],
+        random_state=args.seed,
+    )
 
-train.to_csv("data/train.csv", index=False)
-test.to_csv("data/test.csv", index=False)
+    os.makedirs("data", exist_ok=True)
 
-mlflow.log_artifact("data/train.csv")
-mlflow.log_artifact("data/test.csv")
+    train_path = "data/train.csv"
+    test_path = "data/test.csv"
+
+    train.to_csv(train_path, index=False)
+    test.to_csv(test_path, index=False)
+
+    mlflow.log_artifact(train_path)
+    mlflow.log_artifact(test_path)
